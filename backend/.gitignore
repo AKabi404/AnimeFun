@@ -1,0 +1,24 @@
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Firebase Admin & Keystore Secrets
+serviceAccountKey.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Public Uploads & Videos Fallback
+public/uploads/*
+!public/uploads/.gitkeep
+public/videos/*
+!public/videos/.gitkeep

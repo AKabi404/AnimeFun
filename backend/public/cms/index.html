@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnimeRoyale • Secure CMS Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050505;
+      --bg-card: #0a0a0a;
+      --bg-card-hover: #111111;
+      --neon-green: #39FF14;
+      --neon-green-glow: rgba(57, 255, 20, 0.35);
+      --border-color: #1a1a1a;
+      --border-focus: #39FF14;
+      --text-main: #f0f0f0;
+      --text-muted: #888888;
+      --danger: #ff4d4d;
+      --danger-glow: rgba(255, 77, 77, 0.3);
+      --b2-accent: #e21e29;
+      --accent-purple: #8e44ad;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neon-green); }
+
+    /* GATEKEEPER MODAL */
+    #gatekeeperOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at center, #0f1a0d 0%, #000 80%);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gatekeeper-card {
+      background: #0a0a0a;
+      border: 1px solid rgba(57, 255, 20, 0.4);
+      box-shadow: 0 0 35px var(--neon-green-glow);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 430px;
+      padding: 36px 30px;
+      text-align: center;
+    }
+
+    .gatekeeper-logo {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .gatekeeper-logo span { color: var(--neon-green); }
+
+    .gatekeeper-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .custom-input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #282828;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .custom-input:focus {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 12px var(--neon-green-glow);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--neon-green);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      box-shadow: 0 0 20px var(--neon-green);
+      transform: translateY(-1px);
+    }
+
+    .gatekeeper-error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* MAIN APP HEADER */
+    header {
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-title span { color: var(--neon-green); }
+
+    .cms-tag {
+      background: rgba(57, 255, 20, 0.12);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      color: var(--neon-green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .storage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #111;
+      border: 1px solid #333;
+      color: #aaa;
+      font-weight: 600;
+    }
+
+    .storage-badge.b2 {
+      border-color: rgba(226, 30, 41, 0.45);
+      color: #ff6b72;
+      background: rgba(226, 30, 41, 0.1);
+    }
+
+    .storage-badge.local {
+      border-color: rgba(57, 255, 20, 0.3);
+      color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .outline-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .outline-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .btn-create {
+      background: var(--neon-green);
+      color: #000;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-create:hover {
+      box-shadow: 0 0 15px var(--neon-green-glow);
+      color: #000;
+    }
+
+    /* STATS STRIP */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 24px 80px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-card:hover { border-color: rgba(57, 255, 20, 0.3); }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(57, 255, 20, 0.08);
+      border: 1px solid rgba(57, 255, 20, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    /* CONTROLS BAR */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px 12px 42px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--neon-green); }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select.filter-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.filter-select:focus { border-color: var(--neon-green); }
+
+    /* ANIME CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .anime-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .anime-card:hover {
+      border-color: rgba(57, 255, 20, 0.4);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .card-poster {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #111;
+      position: relative;
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .badge-status {
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(57, 255, 20, 0.4);
+      color: var(--neon-green);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-rating {
+      background: rgba(0,0,0,0.85);
+      color: #ffd700;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ep-count {
+      color: var(--neon-green);
+      font-weight: 700;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .action-btn-sm {
+      flex: 1;
+      background: #151515;
+      border: 1px solid #282828;
+      color: #ccc;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn-sm:hover {
+      background: #202020;
+      color: #fff;
+      border-color: #444;
+    }
+
+    .btn-episodes {
+      border-color: rgba(57, 255, 20, 0.3);
+      color: var(--neon-green);
+    }
+    .btn-episodes:hover {
+      background: var(--neon-green);
+      color: #000;
+    }
+
+    .btn-delete {
+      flex: 0 0 34px;
+      color: #777;
+    }
+    .btn-delete:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(255, 77, 77, 0.1);
+    }
+
+    /* MODAL SYSTEM */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: #0d0d0d;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .modal-title span { color: var(--neon-green); }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .close-btn:hover { color: #fff; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #aaa;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    textarea.custom-input {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .image-preview-box {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      background: #111;
+      border: 1px dashed #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .image-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* UPLOAD DROPZONE & PROGRESS */
+    .upload-zone {
+      border: 1px dashed #333;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      background: #121212;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.05);
+    }
+
+    .upload-zone-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upload-zone-icon {
+      font-size: 20px;
+    }
+
+    .upload-zone-text {
+      font-size: 12px;
+      color: #aaa;
+      pointer-events: none;
+    }
+
+    .upload-zone-text strong {
+      color: var(--neon-green);
+    }
+
+    .upload-btn-chip {
+      background: #222;
+      border: 1px solid #3a3a3a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .upload-btn-chip:hover {
+      background: var(--neon-green);
+      color: #000;
+      border-color: var(--neon-green);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #1e1e1e;
+      border-radius: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #39FF14, #2ecc71);
+      transition: width 0.2s ease;
+      box-shadow: 0 0 8px var(--neon-green-glow);
+    }
+
+    .upload-feedback {
+      font-size: 11px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* EPISODES DRAWER MODAL */
+    .episodes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .episode-item {
+      background: #121212;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .episode-item:hover { border-color: #333; }
+
+    .ep-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ep-num-pill {
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      color: var(--neon-green);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ep-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #eee;
+    }
+
+    .ep-duration {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .ep-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ep-btn {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #aaa;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .ep-btn:hover { color: #fff; border-color: var(--neon-green); }
+
+    /* TOAST NOTIFICATIONS */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f1f0f;
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 20px var(--neon-green-glow);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* MINI VIDEO TESTER MODAL */
+    .video-tester-modal {
+      max-width: 720px;
+    }
+    .video-tester-player {
+      width: 100%;
+      height: 380px;
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid #222;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ADMIN GATEKEEPER PASSKEY SCREEN -->
+  <div id="gatekeeperOverlay">
+    <div class="gatekeeper-card">
+      <div style="font-size: 40px; margin-bottom: 10px;">🔒</div>
+      <div class="gatekeeper-logo">AnimeRoyale <span>CMS</span></div>
+      <div class="gatekeeper-sub">Private Content Management Portal</div>
+
+      <form id="gatekeeperForm" onsubmit="handleGatekeeperLogin(event)">
+        <div class="input-wrap">
+          <input 
+            type="password" 
+            id="adminKeyInput" 
+            class="custom-input" 
+            placeholder="Enter Admin Master Passkey" 
+            required 
+            autocomplete="current-password"
+          />
+        </div>
+        <button type="submit" class="primary-btn" id="loginBtn">
+          <span>UNLOCK DASHBOARD</span> &rarr;
+        </button>
+      </form>
+      <div class="gatekeeper-error" id="gatekeeperError">Invalid Master Passkey. Access Denied.</div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN CMS HEADER -->
+  <header>
+    <div class="brand">
+      <span style="font-size: 24px;">⚔️</span>
+      <div class="brand-title">AnimeRoyale <span>CMS</span></div>
+      <span class="cms-tag">ADMIN v2.0</span>
+      <span id="headerStorageBadge" class="storage-badge">Checking Storage...</span>
+    </div>
+    <div class="header-actions">
+      <button class="outline-btn" onclick="exportCatalogBackup()">
+        <span>💾</span> Export Backup
+      </button>
+      <button class="outline-btn btn-create" onclick="openCreateModal()">
+        <span>+</span> Add Anime Card
+      </button>
+      <button class="outline-btn" onclick="handleLogout()" style="color: #777;">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- 3. MAIN DASHBOARD CONTENT -->
+  <main class="container">
+    <!-- Stats Row -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Anime Titles</div>
+          <div class="stat-num" id="statAnimeCount">--</div>
+        </div>
+        <div class="stat-icon">🎬</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Video Episodes</div>
+          <div class="stat-num" id="statEpisodeCount">--</div>
+        </div>
+        <div class="stat-icon">🍿</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Active Genres</div>
+          <div class="stat-num" id="statGenreCount">--</div>
+        </div>
+        <div class="stat-icon">🏷️</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Storage Backend</div>
+          <div class="stat-num" style="font-size: 16px; margin-top: 8px;" id="statStorageStatus">Checking...</div>
+        </div>
+        <div class="stat-icon">☁️</div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search anime cards by title..." 
+          oninput="handleSearch(this.value)" 
+        />
+      </div>
+
+      <div class="filter-group">
+        <select class="filter-select" id="genreFilter" onchange="filterCatalog()">
+          <option value="ALL">All Genres</option>
+        </select>
+
+        <select class="filter-select" id="statusFilter" onchange="filterCatalog()">
+          <option value="ALL">All Status</option>
+          <option value="Ongoing">Ongoing</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Anime Cards Grid -->
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Injected via JavaScript -->
+    </div>
+  </main>
+
+  <!-- 4. ADD / EDIT ANIME CARD MODAL -->
+  <div class="modal-overlay" id="animeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="animeModalTitle">Add New <span>Anime Card</span></div>
+        <button class="close-btn" onclick="closeModal('animeModal')">&times;</button>
+      </div>
+
+      <form id="animeForm" onsubmit="handleSaveAnime(event)">
+        <input type="hidden" id="editAnimeId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Anime Title *</label>
+            <input type="text" id="formTitle" class="custom-input" placeholder="e.g. Solo Leveling" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="formStatus" class="custom-input">
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Rating (e.g. 4.9)</label>
+            <input type="text" id="formRating" class="custom-input" placeholder="4.9" value="4.8" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Genres (Comma separated)</label>
+            <input type="text" id="formGenres" class="custom-input" placeholder="Action, Fantasy, Adventure" />
+          </div>
+        </div>
+
+        <!-- Poster URL & Direct Upload -->
+        <div class="form-group">
+          <label class="form-label">Cover Image Poster URL *</label>
+          <input 
+            type="text" 
+            id="formCover" 
+            class="custom-input" 
+            placeholder="https://... or upload poster below" 
+            required 
+            oninput="previewImage(this.value, 'coverPreview')" 
+          />
+          <!-- Poster Uploader Dropzone -->
+          <div class="upload-zone" id="posterDropZone" onclick="triggerFileInput('posterFileInput')">
+            <input type="file" id="posterFileInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;" onchange="handleFileUpload(this.files[0], 'image', 'anime-posters', 'formCover', 'coverPreview', 'posterProgress', 'posterStatus')" />
+            <div class="upload-zone-left">
+              <span class="upload-zone-icon">🖼️</span>
+              <div class="upload-zone-text">Drag & drop poster or <strong>browse file</strong> (JPG, PNG, WebP)</div>
+            </div>
+            <span class="upload-btn-chip">Upload to B2</span>
+          </div>
+          <div class="progress-bar-wrap" id="posterProgress">
+            <div class="progress-bar-fill" id="posterProgressFill"></div>
+          </div>
+          <div class="upload-feedback" id="posterStatus"></div>
+          <div class="image-preview-box" id="coverPreview">
+            <span style="color: #555; font-size: 11px;">Poster Preview</span>
+          </div>
+        </div>
+
+        <!-- Banner URL & Direct Upload -->
+        <div class="form-group">
+          <label class="form-label">Banner Backdrop URL (Optional)</label>
+          <input 
+            type="text" 
+            id="formBanner" 
+            class="custom-input" 
+            placeholder="Wide hero backdrop URL" 
+            oninput="previewImage(this.value, 'bannerPreview')" 
+          />
+          <!-- Banner Uploader Dropzone -->
+          <div class="upload-zone" id="bannerDropZone" onclick="triggerFileInput('bannerFileInput')">
+            <input type="file" id="bannerFileInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;" onchange="handleFileUpload(this.files[0], 'image', 'anime-banners', 'formBanner', 'bannerPreview', 'bannerProgress', 'bannerStatus')" />
+            <div class="upload-zone-left">
+              <span class="upload-zone-icon">🌄</span>
+              <div class="upload-zone-text">Drag & drop banner or <strong>browse file</strong></div>
+            </div>
+            <span class="upload-btn-chip">Upload to B2</span>
+          </div>
+          <div class="progress-bar-wrap" id="bannerProgress">
+            <div class="progress-bar-fill" id="bannerProgressFill"></div>
+          </div>
+          <div class="upload-feedback" id="bannerStatus"></div>
+          <div class="image-preview-box" id="bannerPreview" style="height: 80px;">
+            <span style="color: #555; font-size: 11px;">Banner Preview</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Synopsis / Description</label>
+          <textarea id="formDescription" class="custom-input" placeholder="Brief synopsis of the anime storyline..."></textarea>
+        </div>
+
+        <!-- Initial Episode Video URL if New -->
+        <div id="newEpisodeFields">
+          <div class="form-label" style="color: var(--neon-green); margin-top: 18px;">INITIAL EPISODE 1 VIDEO STREAM</div>
+          <div class="form-group">
+            <label class="form-label">Episode 1 Default Stream URL (.mp4 / Backblaze B2)</label>
+            <input type="text" id="formVideoUrl" class="custom-input" placeholder="https://... or upload video below" />
+            <!-- Initial Episode Video Dropzone -->
+            <div class="upload-zone" id="videoDropZone" onclick="triggerFileInput('videoFileInput')">
+              <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/x-matroska" style="display: none;" onchange="handleFileUpload(this.files[0], 'video', 'episodes', 'formVideoUrl', null, 'videoProgress', 'videoStatus')" />
+              <div class="upload-zone-left">
+                <span class="upload-zone-icon">📹</span>
+                <div class="upload-zone-text">Upload Episode Video (.mp4, .webm) to <strong>Backblaze B2</strong></div>
+              </div>
+              <span class="upload-btn-chip">Upload Video</span>
+            </div>
+            <div class="progress-bar-wrap" id="videoProgress">
+              <div class="progress-bar-fill" id="videoProgressFill"></div>
+            </div>
+            <div class="upload-feedback" id="videoStatus"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">English Dub URL (Optional)</label>
+              <input type="url" id="formVideoUrlEn" class="custom-input" placeholder="Backblaze B2 / CDN English stream" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Japanese Sub URL (Optional)</label>
+              <input type="url" id="formVideoUrlJp" class="custom-input" placeholder="Backblaze B2 / CDN Japanese stream" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn" style="margin-top: 10px;">
+          <span>SAVE ANIME CARD</span> &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. EPISODES & VIDEO STREAMS MANAGER MODAL -->
+  <div class="modal-overlay" id="episodesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Manage Episodes: <span id="episodesAnimeTitle">Anime</span></div>
+          <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">Configure dual-language video streams (English Dub & Japanese Sub)</div>
+        </div>
+        <button class="close-btn" onclick="closeModal('episodesModal')">&times;</button>
+      </div>
+
+      <!-- Current Episodes List -->
+      <div class="form-label">EXISTING EPISODES</div>
+      <div class="episodes-list" id="episodesListContainer">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Add New Episode Form -->
+      <div style="background: #111; padding: 18px; border-radius: 14px; border: 1px solid #222; margin-top: 14px;">
+        <div class="form-label" style="color: var(--neon-green); margin-bottom: 12px;" id="epFormTitle">+ ADD NEW EPISODE</div>
+        <input type="hidden" id="epEditIndex" value="-1" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Episode Number</label>
+            <input type="number" id="epNumberInput" class="custom-input" placeholder="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Episode Title</label>
+            <input type="text" id="epTitleInput" class="custom-input" placeholder="e.g. Awakening" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Default Video URL (.mp4 / Backblaze B2 / CDN) *</label>
+          <input type="text" id="epVideoUrlInput" class="custom-input" placeholder="https://..." required />
+          <!-- Episode Video Uploader -->
+          <div class="upload-zone" onclick="triggerFileInput('epVideoFileInput')">
+            <input type="file" id="epVideoFileInput" accept="video/mp4,video/webm,video/quicktime,video/x-matroska" style="display: none;" onchange="handleFileUpload(this.files[0], 'video', 'episodes', 'epVideoUrlInput', null, 'epVideoProgress', 'epVideoStatus')" />
+            <div class="upload-zone-left">
+              <span class="upload-zone-icon">🎬</span>
+              <div class="upload-zone-text">Upload Video (.mp4) directly to <strong>Backblaze B2</strong></div>
+            </div>
+            <span class="upload-btn-chip">Upload Video</span>
+          </div>
+          <div class="progress-bar-wrap" id="epVideoProgress">
+            <div class="progress-bar-fill" id="epVideoProgressFill"></div>
+          </div>
+          <div class="upload-feedback" id="epVideoStatus"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">🇺🇸 English Dub URL (B2 / CDN)</label>
+            <input type="url" id="epVideoUrlEnInput" class="custom-input" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">🇯🇵 Japanese Sub URL (B2 / CDN)</label>
+            <input type="url" id="epVideoUrlJpInput" class="custom-input" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Duration</label>
+            <input type="text" id="epDurationInput" class="custom-input" placeholder="24m" value="24m" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Thumbnail URL</label>
+            <input type="url" id="epThumbInput" class="custom-input" placeholder="Thumbnail URL" />
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 12px;">
+          <button type="button" class="outline-btn" onclick="testCurrentStreamLink()">
+            <span>▶️</span> Test Video Stream
+          </button>
+          <button type="button" class="primary-btn" onclick="handleSaveEpisode()">
+            <span id="saveEpBtnText">SAVE EPISODE</span> &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. VIDEO TEST PLAYER MODAL -->
+  <div class="modal-overlay" id="videoTesterModal">
+    <div class="modal-card video-tester-modal">
+      <div class="modal-header">
+        <div class="modal-title">Live Stream <span>Tester</span></div>
+        <button class="close-btn" onclick="closeVideoTester()">&times;</button>
+      </div>
+      <video id="liveVideoPlayer" class="video-tester-player" controls autoplay></video>
+      <div style="margin-top: 12px; font-size: 11px; color: var(--text-muted);" id="videoTestUrlText">URL</div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"><span>✓</span> <span id="toastMsg">Action Successful</span></div>
+
+  <script>
+    // Configuration & State
+    const API_BASE = window.location.origin + "/api";
+    let adminPasskey = sessionStorage.getItem("ar_admin_key") || "";
+    let fullCatalog = [];
+    let currentAnimeInEpisodeModal = null;
+    let storageConfig = { configured: false, provider: "local-disk" };
+
+    // HTML sanitization to prevent XSS
+    function escHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 1. Initial Gatekeeper Check
+    window.addEventListener("DOMContentLoaded", async () => {
+      setupDropZones();
+      if (adminPasskey) {
+        const check = await testAdminKey(adminPasskey);
+        if (check.ok) {
+          document.getElementById("gatekeeperOverlay").style.display = "none";
+          loadDashboard();
+        } else {
+          sessionStorage.removeItem("ar_admin_key");
+          adminPasskey = "";
+          document.getElementById("gatekeeperOverlay").style.display = "flex";
+        }
+      } else {
+        document.getElementById("gatekeeperOverlay").style.display = "flex";
+      }
+    });
+
+    async function handleGatekeeperLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminKeyInput").value.trim();
+      const errorElem = document.getElementById("gatekeeperError");
+      const btn = document.getElementById("loginBtn");
+
+      btn.innerHTML = "VERIFYING...";
+      errorElem.style.display = "none";
+
+      const check = await testAdminKey(input);
+      if (check.ok) {
+        adminPasskey = input;
+        sessionStorage.setItem("ar_admin_key", input);
+        document.getElementById("gatekeeperOverlay").style.display = "none";
+        showToast("Welcome Admin! CMS Dashboard unlocked.");
+        loadDashboard();
+      } else {
+        errorElem.style.display = "block";
+        errorElem.innerText = check.error || "Invalid Master Passkey. Access Denied.";
+        btn.innerHTML = "UNLOCK DASHBOARD &rarr;";
+      }
+    }
+
+    async function testAdminKey(key) {
+      try {
+        const res = await fetch(`${API_BASE}/anime/admin/verify`, {
+          method: "POST",
+          headers: { "x-admin-key": key, "Content-Type": "application/json" }
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, error: data.error };
+      } catch (err) {
+        return { ok: false, status: 0, error: "Network connection error. Ensure backend is running." };
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("ar_admin_key");
+      adminPasskey = "";
+      location.reload();
+    }
+
+    // 2. Load Dashboard Data
+    async function loadDashboard() {
+      await loadStorageStatus();
+      await loadStats();
+      await loadCatalog();
+    }
+
+    async function loadStorageStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/upload/status`, {
+          headers: { "x-admin-key": adminPasskey }
+        });
+        if (res.ok) {
+          storageConfig = await res.json();
+          const badge = document.getElementById("headerStorageBadge");
+          const statText = document.getElementById("statStorageStatus");
+          if (storageConfig.b2Configured || storageConfig.provider === "backblaze-b2") {
+            badge.className = "storage-badge b2";
+            badge.innerHTML = "⚡ Backblaze B2 Active";
+            statText.style.color = "#ff6b72";
+            statText.innerHTML = "Backblaze B2 ⚡";
+          } else {
+            badge.className = "storage-badge local";
+            badge.innerHTML = "📁 Local Fallback Storage";
+            statText.style.color = "var(--neon-green)";
+            statText.innerHTML = "Local Disk 📁";
+          }
+        }
+      } catch (e) {
+        console.warn("Could not check storage status:", e);
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/anime/admin/stats`, {
+          headers: { "x-admin-key": adminPasskey }
+        });
+        if (res.ok) {
+          const stats = await res.json();
+          document.getElementById("statAnimeCount").innerText = stats.totalAnime || 0;
+          document.getElementById("statEpisodeCount").innerText = stats.totalEpisodes || 0;
+          document.getElementById("statGenreCount").innerText = stats.totalGenres || 0;
+
+          // Populate Genre filter dropdown
+          const genreFilter = document.getElementById("genreFilter");
+          genreFilter.innerHTML = '<option value="ALL">All Genres</option>';
+          (stats.genresList || []).forEach(g => {
+            const opt = document.createElement("option");
+            opt.value = g;
+            opt.innerText = g;
+            genreFilter.appendChild(opt);
+          });
+        }
+      } catch (e) {
+        console.error("Failed to load stats:", e);
+      }
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch(`${API_BASE}/anime`);
+        if (res.ok) {
+          fullCatalog = await res.json();
+          renderCatalog(fullCatalog);
+        }
+      } catch (e) {
+        console.error("Failed to load catalog:", e);
+      }
+    }
+
+    // 3. Render Anime Cards Grid with XSS protection
+    function renderCatalog(animeList) {
+      const container = document.getElementById("cardsGrid");
+      container.innerHTML = "";
+
+      if (!animeList || animeList.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #555;">
+            <div style="font-size: 40px; margin-bottom: 10px;">📭</div>
+            <div style="font-size: 16px; font-weight: 700; color: #aaa;">No Anime Cards Found</div>
+            <div style="font-size: 12px; margin-top: 4px;">Click "+ Add Anime Card" above to add your first anime title!</div>
+          </div>
+        `;
+        return;
+      }
+
+      animeList.forEach((item) => {
+        const epCount = (item.episodes || []).length;
+        const genresText = (item.genres || []).slice(0, 2).map(escHtml).join(" • ");
+        const safePoster = escHtml(item.coverImage || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600");
+        const safeTitle = escHtml(item.title);
+        const safeDesc = escHtml(item.description || "No synopsis available.");
+        const safeStatus = escHtml(item.status || "Ongoing");
+        const safeRating = escHtml(item.rating || "4.8");
+        const safeId = escHtml(item._id);
+
+        const card = document.createElement("div");
+        card.className = "anime-card";
+        card.innerHTML = `
+          <div style="position: relative;">
+            <img class="card-poster" src="${safePoster}" alt="${safeTitle}" onerror="this.src='https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600'" />
+            <div class="card-badges">
+              <span class="badge-status">${safeStatus}</span>
+              <span class="badge-rating">⭐ ${safeRating}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${safeTitle}</div>
+            <div class="card-desc">${safeDesc}</div>
+            <div class="card-meta-row">
+              <span class="ep-count">${epCount} Episode${epCount === 1 ? '' : 's'}</span>
+              <span>${genresText || 'Anime'}</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn-sm btn-episodes" data-action="episodes" data-id="${safeId}">
+                🎬 Episodes (${epCount})
+              </button>
+              <button class="action-btn-sm" data-action="edit" data-id="${safeId}">
+                ✏️ Edit
+              </button>
+              <button class="action-btn-sm btn-delete" title="Delete Card" data-action="delete" data-id="${safeId}" data-title="${safeTitle}">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Event delegation for security and reliability
+        card.querySelectorAll("button[data-action]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const action = btn.getAttribute("data-action");
+            const id = btn.getAttribute("data-id");
+            if (action === "episodes") openEpisodesModal(id);
+            else if (action === "edit") openEditModal(id);
+            else if (action === "delete") handleDeleteAnime(id, btn.getAttribute("data-title"));
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // 4. Search and Filters
+    function handleSearch(val) {
+      filterCatalog();
+    }
+
+    function filterCatalog() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const genre = document.getElementById("genreFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      const filtered = fullCatalog.filter(item => {
+        const matchTitle = (item.title || "").toLowerCase().includes(q) ||
+          (item.alternativeTitles || []).some(t => t.toLowerCase().includes(q));
+        const matchGenre = genre === "ALL" || (item.genres || []).includes(genre);
+        const matchStatus = status === "ALL" || item.status === status;
+        return matchTitle && matchGenre && matchStatus;
+      });
+
+      renderCatalog(filtered);
+    }
+
+    // 5. Add / Edit Anime
+    function openCreateModal() {
+      document.getElementById("animeModalTitle").innerHTML = "Add New <span>Anime Card</span>";
+      document.getElementById("editAnimeId").value = "";
+      document.getElementById("animeForm").reset();
+      document.getElementById("coverPreview").innerHTML = '<span style="color: #555; font-size: 11px;">Poster Preview</span>';
+      document.getElementById("bannerPreview").innerHTML = '<span style="color: #555; font-size: 11px;">Banner Preview</span>';
+      resetUploadFeedback();
+      document.getElementById("newEpisodeFields").style.display = "block";
+      openModal("animeModal");
+    }
+
+    function openEditModal(animeId) {
+      const anime = fullCatalog.find(a => a._id === animeId);
+      if (!anime) return;
+
+      document.getElementById("animeModalTitle").innerHTML = "Edit <span>Anime Card</span>";
+      document.getElementById("editAnimeId").value = anime._id;
+      document.getElementById("formTitle").value = anime.title || "";
+      document.getElementById("formStatus").value = anime.status || "Ongoing";
+      document.getElementById("formRating").value = anime.rating || "4.8";
+      document.getElementById("formGenres").value = (anime.genres || []).join(", ");
+      document.getElementById("formCover").value = anime.coverImage || "";
+      document.getElementById("formBanner").value = anime.bannerImage || "";
+      document.getElementById("formDescription").value = anime.description || "";
+
+      previewImage(anime.coverImage, "coverPreview");
+      previewImage(anime.bannerImage, "bannerPreview");
+      resetUploadFeedback();
+
+      document.getElementById("newEpisodeFields").style.display = "none";
+      openModal("animeModal");
+    }
+
+    async function handleSaveAnime(e) {
+      e.preventDefault();
+      const id = document.getElementById("editAnimeId").value;
+      const title = document.getElementById("formTitle").value.trim();
+      const status = document.getElementById("formStatus").value;
+      const rating = document.getElementById("formRating").value.trim();
+      const genres = document.getElementById("formGenres").value.split(",").map(g => g.trim()).filter(Boolean);
+      const coverImage = document.getElementById("formCover").value.trim();
+      const bannerImage = document.getElementById("formBanner").value.trim();
+      const description = document.getElementById("formDescription").value.trim();
+
+      const payload = {
+        title,
+        status,
+        rating,
+        genres,
+        coverImage,
+        bannerImage: bannerImage || coverImage,
+        description,
+      };
+
+      // If new, attach initial episode
+      if (!id) {
+        const videoUrl = document.getElementById("formVideoUrl").value.trim();
+        const videoUrlEn = document.getElementById("formVideoUrlEn").value.trim();
+        const videoUrlJp = document.getElementById("formVideoUrlJp").value.trim();
+        if (videoUrl) {
+          payload.episodes = [{
+            episodeNumber: 1,
+            title: `${title} - Episode 1`,
+            videoUrl,
+            videoUrlEn: videoUrlEn || videoUrl,
+            videoUrlJp: videoUrlJp || videoUrl,
+            thumbnail: coverImage,
+            duration: "24m",
+            languages: ["ja", "en"]
+          }];
+        }
+      }
+
+      try {
+        const url = id ? `${API_BASE}/anime/${id}` : `${API_BASE}/anime`;
+        const method = id ? "PUT" : "POST";
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": adminPasskey,
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          closeModal("animeModal");
+          showToast(id ? "Anime Card updated!" : "New Anime Card added!");
+          loadDashboard();
+        } else {
+          const err = await res.json();
+          alert(err.error || "Failed to save anime card.");
+        }
+      } catch (err) {
+        alert("Network error saving anime card.");
+      }
+    }
+
+    async function handleDeleteAnime(id, title) {
+      if (!confirm(`Are you sure you want to delete "${title}"?\nThis cannot be undone.`)) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/anime/${id}`, {
+          method: "DELETE",
+          headers: { "x-admin-key": adminPasskey }
+        });
+        if (res.ok) {
+          showToast(`"${title}" removed from catalog.`);
+          loadDashboard();
+        } else {
+          alert("Failed to delete anime card.");
+        }
+      } catch (e) {
+        alert("Network error.");
+      }
+    }
+
+    // 6. Episodes Manager
+    function openEpisodesModal(animeId) {
+      const anime = fullCatalog.find(a => a._id === animeId);
+      if (!anime) return;
+
+      currentAnimeInEpisodeModal = anime;
+      document.getElementById("episodesAnimeTitle").innerText = anime.title;
+      resetEpisodeForm();
+      renderEpisodesList();
+      openModal("episodesModal");
+    }
+
+    function renderEpisodesList() {
+      const container = document.getElementById("episodesListContainer");
+      container.innerHTML = "";
+
+      const episodes = currentAnimeInEpisodeModal.episodes || [];
+      if (episodes.length === 0) {
+        container.innerHTML = `<div style="color: #666; font-size: 12px; padding: 10px;">No episodes added yet. Add Episode 1 below.</div>`;
+        return;
+      }
+
+      episodes.forEach((ep, idx) => {
+        const item = document.createElement("div");
+        item.className = "episode-item";
+        const safeEpName = escHtml(ep.title || `Episode ${idx + 1}`);
+        const safeDuration = escHtml(ep.duration || "24m");
+        const safeEpNum = Number(ep.episodeNumber) || (idx + 1);
+
+        item.innerHTML = `
+          <div class="ep-left">
+            <span class="ep-num-pill">EP ${safeEpNum}</span>
+            <div>
+              <div class="ep-name">${safeEpName}</div>
+              <div style="font-size: 10px; color: #777; margin-top: 2px;">
+                ${ep.videoUrlEn ? '🇺🇸 ENG ' : ''}${ep.videoUrlJp ? '🇯🇵 JPN' : ''}
+              </div>
+            </div>
+            <span class="ep-duration">(${safeDuration})</span>
+          </div>
+          <div class="ep-actions">
+            <button class="ep-btn btn-play-ep" data-index="${idx}">▶ Play</button>
+            <button class="ep-btn btn-edit-ep" data-index="${idx}">✏️</button>
+            <button class="ep-btn btn-delete-ep" style="color: var(--danger);" data-index="${idx}">🗑️</button>
+          </div>
+        `;
+
+        item.querySelector(".btn-play-ep").addEventListener("click", () => {
+          previewStream(ep.videoUrl || ep.videoUrlJp || ep.videoUrlEn);
+        });
+        item.querySelector(".btn-edit-ep").addEventListener("click", () => {
+          populateEditEpisode(idx);
+        });
+        item.querySelector(".btn-delete-ep").addEventListener("click", () => {
+          handleDeleteEpisode(idx);
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    function resetEpisodeForm() {
+      document.getElementById("epEditIndex").value = "-1";
+      document.getElementById("epFormTitle").innerText = "+ ADD NEW EPISODE";
+      document.getElementById("saveEpBtnText").innerText = "ADD EPISODE";
+      
+      const nextEpNum = (currentAnimeInEpisodeModal.episodes || []).length + 1;
+      document.getElementById("epNumberInput").value = nextEpNum;
+      document.getElementById("epTitleInput").value = `Episode ${nextEpNum}`;
+      document.getElementById("epVideoUrlInput").value = "";
+      document.getElementById("epVideoUrlEnInput").value = "";
+      document.getElementById("epVideoUrlJpInput").value = "";
+      document.getElementById("epDurationInput").value = "24m";
+      document.getElementById("epThumbInput").value = currentAnimeInEpisodeModal.coverImage || "";
+      
+      const pWrap = document.getElementById("epVideoProgress");
+      if (pWrap) pWrap.style.display = "none";
+      const sElem = document.getElementById("epVideoStatus");
+      if (sElem) sElem.style.display = "none";
+    }
+
+    function populateEditEpisode(index) {
+      const ep = currentAnimeInEpisodeModal.episodes[index];
+      if (!ep) return;
+
+      document.getElementById("epEditIndex").value = index;
+      document.getElementById("epFormTitle").innerText = `EDIT EPISODE ${ep.episodeNumber}`;
+      document.getElementById("saveEpBtnText").innerText = "UPDATE EPISODE";
+
+      document.getElementById("epNumberInput").value = ep.episodeNumber;
+      document.getElementById("epTitleInput").value = ep.title;
+      document.getElementById("epVideoUrlInput").value = ep.videoUrl || "";
+      document.getElementById("epVideoUrlEnInput").value = ep.videoUrlEn || "";
+      document.getElementById("epVideoUrlJpInput").value = ep.videoUrlJp || "";
+      document.getElementById("epDurationInput").value = ep.duration || "24m";
+      document.getElementById("epThumbInput").value = ep.thumbnail || "";
+    }
+
+    async function handleSaveEpisode() {
+      if (!currentAnimeInEpisodeModal) return;
+
+      const editIndex = parseInt(document.getElementById("epEditIndex").value, 10);
+      const episodeNumber = Number(document.getElementById("epNumberInput").value);
+      const title = document.getElementById("epTitleInput").value.trim();
+      const videoUrl = document.getElementById("epVideoUrlInput").value.trim();
+      const videoUrlEn = document.getElementById("epVideoUrlEnInput").value.trim();
+      const videoUrlJp = document.getElementById("epVideoUrlJpInput").value.trim();
+      const duration = document.getElementById("epDurationInput").value.trim();
+      const thumbnail = document.getElementById("epThumbInput").value.trim();
+
+      if (!videoUrl) {
+        alert("Default Video URL is required!");
+        return;
+      }
+
+      const epPayload = {
+        episodeNumber,
+        title: title || `Episode ${episodeNumber}`,
+        videoUrl,
+        videoUrlEn: videoUrlEn || videoUrl,
+        videoUrlJp: videoUrlJp || videoUrl,
+        duration: duration || "24m",
+        thumbnail: thumbnail || currentAnimeInEpisodeModal.coverImage,
+      };
+
+      try {
+        const isEditing = editIndex >= 0;
+        const endpoint = isEditing
+          ? `${API_BASE}/anime/${currentAnimeInEpisodeModal._id}/episodes/${editIndex}`
+          : `${API_BASE}/anime/${currentAnimeInEpisodeModal._id}/episodes`;
+        const method = isEditing ? "PUT" : "POST";
+
+        const res = await fetch(endpoint, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": adminPasskey,
+          },
+          body: JSON.stringify(epPayload)
+        });
+
+        if (res.ok) {
+          const updatedAnime = await res.json();
+          currentAnimeInEpisodeModal = updatedAnime;
+          // Update catalog item in place
+          const idx = fullCatalog.findIndex(a => a._id === updatedAnime._id);
+          if (idx >= 0) fullCatalog[idx] = updatedAnime;
+
+          renderEpisodesList();
+          resetEpisodeForm();
+          showToast(isEditing ? "Episode updated!" : "Episode added!");
+          loadStats();
+          renderCatalog(fullCatalog);
+        } else {
+          alert("Failed to save episode.");
+        }
+      } catch (err) {
+        alert("Network error.");
+      }
+    }
+
+    async function handleDeleteEpisode(index) {
+      if (!confirm("Are you sure you want to remove this episode?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/anime/${currentAnimeInEpisodeModal._id}/episodes/${index}`, {
+          method: "DELETE",
+          headers: { "x-admin-key": adminPasskey }
+        });
+
+        if (res.ok) {
+          const updatedAnime = await res.json();
+          currentAnimeInEpisodeModal = updatedAnime;
+          const idx = fullCatalog.findIndex(a => a._id === updatedAnime._id);
+          if (idx >= 0) fullCatalog[idx] = updatedAnime;
+
+          renderEpisodesList();
+          resetEpisodeForm();
+          showToast("Episode removed.");
+          loadStats();
+          renderCatalog(fullCatalog);
+        } else {
+          alert("Failed to delete episode.");
+        }
+      } catch (err) {
+        alert("Network error.");
+      }
+    }
+
+    // 7. Video Stream Tester
+    function previewStream(url) {
+      if (!url) return alert("No video URL for this episode.");
+      const player = document.getElementById("liveVideoPlayer");
+      player.src = url;
+      document.getElementById("videoTestUrlText").innerText = "Testing URL: " + url;
+      openModal("videoTesterModal");
+    }
+
+    function testCurrentStreamLink() {
+      const url = document.getElementById("epVideoUrlInput").value.trim() || document.getElementById("epVideoUrlEnInput").value.trim();
+      previewStream(url);
+    }
+
+    function closeVideoTester() {
+      const player = document.getElementById("liveVideoPlayer");
+      player.pause();
+      player.src = "";
+      closeModal("videoTesterModal");
+    }
+
+    // 8. Direct File Upload to Backblaze B2 / Backend
+    function triggerFileInput(inputId) {
+      document.getElementById(inputId).click();
+    }
+
+    function resetUploadFeedback() {
+      ["poster", "banner", "video"].forEach(prefix => {
+        const p = document.getElementById(`${prefix}Progress`);
+        const s = document.getElementById(`${prefix}Status`);
+        if (p) p.style.display = "none";
+        if (s) s.style.display = "none";
+      });
+    }
+
+    function setupDropZones() {
+      const zones = [
+        { zoneId: "posterDropZone", inputId: "posterFileInput", type: "image", folder: "anime-posters", targetInput: "formCover", previewId: "coverPreview", progressId: "posterProgress", statusId: "posterStatus" },
+        { zoneId: "bannerDropZone", inputId: "bannerFileInput", type: "image", folder: "anime-banners", targetInput: "formBanner", previewId: "bannerPreview", progressId: "bannerProgress", statusId: "bannerStatus" },
+        { zoneId: "videoDropZone", inputId: "videoFileInput", type: "video", folder: "episodes", targetInput: "formVideoUrl", previewId: null, progressId: "videoProgress", statusId: "videoStatus" }
+      ];
+
+      zones.forEach(z => {
+        const elem = document.getElementById(z.zoneId);
+        if (!elem) return;
+
+        elem.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          elem.classList.add("dragover");
+        });
+
+        elem.addEventListener("dragleave", (e) => {
+          e.preventDefault();
+          elem.classList.remove("dragover");
+        });
+
+        elem.addEventListener("drop", (e) => {
+          e.preventDefault();
+          elem.classList.remove("dragover");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleFileUpload(e.dataTransfer.files[0], z.type, z.folder, z.targetInput, z.previewId, z.progressId, z.statusId);
+          }
+        });
+      });
+    }
+
+    function handleFileUpload(file, fileType, folder, targetInputId, previewElemId, progressWrapId, statusElemId) {
+      if (!file) return;
+
+      const progressWrap = document.getElementById(progressWrapId);
+      const progressFill = document.getElementById(`${progressWrapId}Fill`);
+      const statusElem = document.getElementById(statusElemId);
+
+      // Validate client-side
+      const maxImageSize = 20 * 1024 * 1024; // 20MB
+      const maxVideoSize = 500 * 1024 * 1024; // 500MB
+      const limit = fileType === "video" ? maxVideoSize : maxImageSize;
+
+      if (file.size > limit) {
+        alert(`File too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Max allowed for ${fileType} is ${fileType === 'video' ? '500MB' : '20MB'}.`);
+        return;
+      }
+
+      progressWrap.style.display = "block";
+      progressFill.style.width = "0%";
+      statusElem.style.display = "block";
+      statusElem.style.color = "var(--neon-green)";
+      statusElem.innerText = `Uploading ${file.name}...`;
+
+      const categoryMap = {
+        "anime-posters": "poster",
+        "anime-banners": "banner",
+        "episodes": "episode"
+      };
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("category", categoryMap[folder] || folder);
+      if (currentAnimeInEpisodeModal && currentAnimeInEpisodeModal._id) {
+        formData.append("animeId", currentAnimeInEpisodeModal._id);
+      } else {
+        const editId = document.getElementById("editAnimeId")?.value;
+        if (editId) formData.append("entityId", editId);
+      }
+
+      const endpoint = `${API_BASE}/upload/${fileType}`;
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", endpoint, true);
+      xhr.setRequestHeader("x-admin-key", adminPasskey);
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const percent = Math.round((e.loaded / e.total) * 100);
+          progressFill.style.width = percent + "%";
+          statusElem.innerText = `Uploading: ${percent}% (${(e.loaded / (1024*1024)).toFixed(1)}MB / ${(e.total / (1024*1024)).toFixed(1)}MB)`;
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            if (data.url) {
+              document.getElementById(targetInputId).value = data.url;
+              if (previewElemId) {
+                previewImage(data.url, previewElemId);
+              }
+              progressFill.style.width = "100%";
+              const isB2 = data.storage === "backblaze_b2" || data.storage === "backblaze-b2";
+              statusElem.style.color = "var(--neon-green)";
+              statusElem.innerText = `✓ Uploaded successfully to ${isB2 ? "Backblaze B2" : "Local Storage"}!`;
+              showToast(isB2 ? "File uploaded to Backblaze B2!" : "File saved to Local Storage fallback!");
+            }
+          } catch (err) {
+            statusElem.style.color = "var(--danger)";
+            statusElem.innerText = "Error parsing upload response.";
+          }
+        } else {
+          try {
+            const err = JSON.parse(xhr.responseText);
+            statusElem.style.color = "var(--danger)";
+            statusElem.innerText = `Upload failed: ${err.error || 'Server error'}`;
+          } catch (e) {
+            statusElem.style.color = "var(--danger)";
+            statusElem.innerText = `Upload failed (Status ${xhr.status})`;
+          }
+        }
+      };
+
+      xhr.onerror = () => {
+        statusElem.style.color = "var(--danger)";
+        statusElem.innerText = "Network error during file upload.";
+      };
+
+      xhr.send(formData);
+    }
+
+    // 9. Backup & Export
+    async function exportCatalogBackup() {
+      try {
+        const res = await fetch(`${API_BASE}/anime/admin/export`, {
+          headers: { "x-admin-key": adminPasskey }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `animeroyale-catalog-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          showToast("Catalog backup downloaded!");
+        }
+      } catch (e) {
+        alert("Export failed.");
+      }
+    }
+
+    // Helper functions
+    function previewImage(url, elemId) {
+      const elem = document.getElementById(elemId);
+      if (url && (url.startsWith("http") || url.startsWith("/uploads/"))) {
+        const safeUrl = escHtml(url);
+        elem.innerHTML = `<img src="${safeUrl}" onerror="this.parentElement.innerHTML='<span style=\\'color: #e74c3c; font-size: 11px;\\'>Invalid Image URL</span>'" />`;
+      } else {
+        elem.innerHTML = `<span style="color: #555; font-size: 11px;">Image Preview</span>`;
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").innerText = msg;
+      toast.style.display = "flex";
+      setTimeout(() => { toast.style.display = "none"; }, 3500);
+    }
+  </script>
+</body>
+</html>
